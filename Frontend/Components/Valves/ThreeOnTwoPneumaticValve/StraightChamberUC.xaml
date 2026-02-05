@@ -1,0 +1,28 @@
+﻿<UserControl x:Class="Frontend.Components.Valves.ThreeOnTwoPneumaticValve.StraightChamberUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:base="clr-namespace:Frontend.Components.Base"
+             mc:Ignorable="d" Width="80" Height="80">
+    <Border BorderBrush="Black" BorderThickness="2" Background="White">
+        <Grid>
+            <Grid ClipToBounds="False" x:Name="PortLayout">
+                <!-- LEFT PORTS -->
+                <base:ConnectionPort HorizontalAlignment="Left" Margin="-7.5,0,0,30"/>
+                <base:ConnectionPort x:Name="ClosedPort" HorizontalAlignment="Left" Margin="-7.5,30,0,0"/>
+
+                <!-- RIGHT PORT -->
+                <base:ConnectionPort HorizontalAlignment="Right"
+                                     VerticalAlignment="Center"
+                                     Margin="0,0,-7.5,30"/>
+            </Grid>
+    
+            <Canvas>
+                <Line X1="3" Y1="23" X2="73" Y2="23" Stroke="Black" StrokeThickness="2"/>
+            
+                <base:ClosedInnerPort Canvas.Left="10" Canvas.Bottom="18"/>
+            </Canvas>
+        </Grid>
+    </Border>
+</UserControl>
