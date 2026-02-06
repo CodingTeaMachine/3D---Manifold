@@ -1,4 +1,5 @@
-﻿using Backend.Parts;
+﻿using Backend.Constants;
+using Backend.Parts;
 
 namespace Backend.TowOnTwoPneumaticValve;
 
@@ -6,13 +7,10 @@ public class OpenedChamber : Chamber
 {
     public OpenedChamber()
     {
-        var port1 = new ConnectionPort();
-        var port2 = new ConnectionPort();
+        ConnectionPort air = new() {Id = "P", PortSide = PortSide.Bottom};
+        ConnectionPort managedPort = new() {Id = "R", PortSide = PortSide.Top};
 
-        port1.InnerSide = port2.InnerSide;
-        port2.InnerSide = port1.InnerSide;
-        
-        ConnectionPorts.Add(1, port1);
-        ConnectionPorts.Add(2, port2);
+        Ports = [air, managedPort];
+        InternallyConnectedPorts.Add(air, managedPort);
     }
 }

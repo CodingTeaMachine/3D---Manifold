@@ -3,45 +3,30 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:vm="clr-namespace:Frontend.ViewModel"
         xmlns:valves="clr-namespace:Frontend.Components.Valves"
         xmlns:boundraries="clr-namespace:Frontend.Components.Boundaries"
+        xmlns:generic="clr-namespace:Frontend.Components.Generic"
+        xmlns:viewModels="clr-namespace:Frontend.ViewModels"
+        xmlns:parts="clr-namespace:Backend.Parts;assembly=Backend"
         mc:Ignorable="d"
-        Title="MainWindow" Width="1300" Height="1000">
-    
-    <Window.DataContext>
-        <vm:MainViewModel/>
-    </Window.DataContext>
+        Title="Manifold" Width="1300" Height="1000"
+        d:DataContext="{d:DesignInstance Type=viewModels:MainViewModel}">
     
     <Canvas Background="LightGray">
         
-        <StackPanel Canvas.Left="20" Canvas.Top="500">
-            <boundraries:OutputFunnel Margin="0, 0, 0, 10" DataContext="{Binding OutputFunnels[0]}"/>
-            <boundraries:OutputFunnel DataContext="{Binding OutputFunnels[1]}"/>
-         </StackPanel>
-        
-        <valves:ThreeOnTwoPneumaticValveUC Canvas.Left="150" Canvas.Top="425" x:Name="OutputValve" DataContext="{Binding ThreeOnTwoPneumaticValves[0]}"/>
-        
-        <valves:ThreeOnTwoPneumaticValveUC Canvas.Left="300" Canvas.Top="250" x:Name="B1" DataContext="{Binding ThreeOnTwoPneumaticValves[1]}"/>
-        <valves:ThreeOnTwoPneumaticValveUC Canvas.Left="600" Canvas.Top="250" x:Name="B2" DataContext="{Binding ThreeOnTwoPneumaticValves[2]}"/>
-        <valves:ThreeOnTwoPneumaticValveUC Canvas.Left="900" Canvas.Top="250" x:Name="B3" DataContext="{Binding ThreeOnTwoPneumaticValves[3]}"/>
-        
-        <valves:ThreeOnTwoPneumaticValveUC Canvas.Left="450" Canvas.Top="450" x:Name="A1" DataContext="{Binding ThreeOnTwoPneumaticValves[4]}"/>
-        <valves:ThreeOnTwoPneumaticValveUC Canvas.Left="750" Canvas.Top="450" x:Name="A2" DataContext="{Binding ThreeOnTwoPneumaticValves[5]}"/>
-        <valves:ThreeOnTwoPneumaticValveUC Canvas.Left="1050" Canvas.Top="450" x:Name="A3" DataContext="{Binding ThreeOnTwoPneumaticValves[6]}"/>
-        
-        <boundraries:Reservoir x:Name="Reservoir1" Canvas.Left="450" Canvas.Top="20" DataContext="{Binding Reservoirs[0]}"/>
-        <boundraries:Reservoir x:Name="Reservoir2" Canvas.Left="750" Canvas.Top="20" DataContext="{Binding Reservoirs[1]}"/>
-        <boundraries:Reservoir x:Name="Reservoir3" Canvas.Left="1050" Canvas.Top="20" DataContext="{Binding Reservoirs[2]}"/>
-        
-        <valves:TwoOnTwoPneumaticValveUC x:Name="InputValve1" Canvas.Left="370" Canvas.Top="700" DataContext="{Binding TwoOnTwoPneumaticValves[0]}"/>
-        <valves:TwoOnTwoPneumaticValveUC x:Name="InputValve2" Canvas.Left="670" Canvas.Top="700" DataContext="{Binding TwoOnTwoPneumaticValves[1]}"/>
-        <valves:TwoOnTwoPneumaticValveUC x:Name="InputValve3" Canvas.Left="970" Canvas.Top="700" DataContext="{Binding TwoOnTwoPneumaticValves[2]}"/>
-        
-        <boundraries:InputFunnel x:Name="Input1" Canvas.Left="480" Canvas.Top="820" DataContext="{Binding InputFunnels[0]}" />
-        <boundraries:InputFunnel x:Name="Input2" Canvas.Left="780" Canvas.Top="820" DataContext="{Binding InputFunnels[1]}"/>
-        <boundraries:InputFunnel x:Name="Input3" Canvas.Left="1080" Canvas.Top="820" DataContext="{Binding InputFunnels[2]}"/>
-
+        <ItemsControl ItemsSource="{Binding Chambers}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Canvas/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <generic:Chamber DataContext="{Binding}"/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
     </Canvas>
     
     

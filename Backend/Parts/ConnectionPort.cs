@@ -1,7 +1,9 @@
-﻿namespace Backend.Parts;
+﻿using Backend.Constants;
+
+namespace Backend.Parts;
 
 public class ConnectionPort
 {
-    public Node InnerSide { get; set; }
-    public Node OuterSide { get; set; }
+    public string Id { get; init; }
+    public PortSide PortSide { get; init; }
 }

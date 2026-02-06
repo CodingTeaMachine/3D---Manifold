@@ -2,5 +2,6 @@
 
 public class Chamber
 {
-    public Dictionary<int, ConnectionPort> ConnectionPorts { get; set; } = new();
+    public IEnumerable<ConnectionPort> Ports { get; set; } = [];
+    public Dictionary<ConnectionPort, ConnectionPort> InternallyConnectedPorts { get; set; } = new();
 }
