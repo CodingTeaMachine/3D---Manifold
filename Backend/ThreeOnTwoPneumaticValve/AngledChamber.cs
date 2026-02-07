@@ -7,9 +7,11 @@ public class AngledChamber : Chamber
 {
     public AngledChamber()
     {
-        ConnectionPort air = new() {Id = "P", PortSide = PortSide.Right};
-        ConnectionPort managedPort = new() {Id= "A",  PortSide = PortSide.Left};
-        ConnectionPort exhaust = new () {Id = "R", PortSide =  PortSide.Right};
+        Id = nameof(AngledChamber);
+        
+        ConnectionPort air = new() {Id = "P", PortSide = PortSide.Left};
+        ConnectionPort managedPort = new() {Id= "A",  PortSide = PortSide.Right};
+        ConnectionPort exhaust = new () {Id = "R", PortSide =  PortSide.Left};
         
         Ports = [air, managedPort, exhaust];
         

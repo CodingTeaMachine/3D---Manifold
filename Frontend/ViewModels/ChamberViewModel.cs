@@ -2,68 +2,54 @@
 using System.Windows;
 using Backend.Constants;
 using Backend.Parts;
+using Backend.Parts.Components;
+using Frontend.Calculators;
 using Frontend.Constants;
-using Frontend.Renderers;
+using Frontend.Models;
+using Frontend.Renderables;
 
 namespace Frontend.ViewModels;
 
-public class ChamberViewModel : BaseViewModel
+public class ChamberViewModel(Chamber chamber, double x = 0, double y = 0, int size = 80) : BaseViewModel, IRenderableViewModel
 {
-    private double _x;
-    private double _y;
-    private readonly Chamber _chamber;
-    
-    public double X
-    {
-        get => _x;
-        set
-        {
-            if (_x == value) return;
-            
-            _x = value;
-            Build();
-            OnPropertyChanged();
-        }
-    }
+    public double X { get; init; } = x;
+    public double Y { get; init; } = y;
+    public int Size { get; } = size;
 
-    public double Y
-    {
-        get => _y;
-        set
-        {
-            if (_y == value) return;
-            
-            _y = value;
-            Build();
-            OnPropertyChanged();
-        }
-    }
-    
-    public double Size { get; } = 80;
-
-    public ObservableCollection<ConnectionPortViewModel> Ports { get; set; } = [];
-    public ObservableCollection<PipeViewModel> InternalPipeConnections { get; } = [];
+    public ObservableCollection<ConnectionPortRenderable> Ports { get; set; } = [];
+    public ObservableCollection<InternalConnectionRenderable> InternalPipeConnections { get; } = [];
     public ObservableCollection<Point> ClosedPorts { get; } = [];
 
-    public ChamberViewModel(Chamber chamber, double x, double y)
+    public void AddToRender()
     {
-        _x = x;
-        _y = y;
-        _chamber = chamber;
-    }
-    
-    public ChamberViewModel(Chamber chamber)
-    {
-        _chamber = chamber;
+        ChamberRenderable chamberRenderable = new(chamber, Size, X, Y);
+
+        var ports = new ConnectionPortRenderCalculator<Chamber>(chamberRenderable).Calculate();
+        var connectionPortRenderables = ports as ConnectionPortRenderable[] ?? ports.ToArray();
+        connectionPortRenderables.ToList().ForEach(Ports.Add);
+
+        if (chamberRenderable.Model.InternallyConnectedPorts.Count == 0)
+        {
+            new NoInternalConnectionRenderCalculator(connectionPortRenderables).Calculate().ToList().ForEach(ClosedPorts.Add);
+            return;
+        }
+           
+        
+        var connections = new InternalConnectionRenderCalculator(chamberRenderable.Model.InternallyConnectedPorts, connectionPortRenderables).Calculate();
+        connections.ToList().ForEach(InternalPipeConnections.Add);
+
+        var notConnectedPorts = connectionPortRenderables
+            .Where(p => 
+                !chamberRenderable.Model.InternallyConnectedPorts.ContainsKey(p.Model) &&
+                !chamberRenderable.Model.InternallyConnectedPorts.ContainsValue(p.Model)
+            )
+            .ToList();
+
+        if (notConnectedPorts.Count == 0) 
+            return;
+        
+        new NoInternalConnectionRenderCalculator(notConnectedPorts).Calculate().ToList().ForEach(ClosedPorts.Add);
     }
 
-    public void Build()
-    {
-        var result = new ChamberRenderer(_x, _y, Size).Render(_chamber);
-        result.Ports.ToList().ForEach(Ports.Add);
-        result.InternalPipeConnections.ToList().ForEach(InternalPipeConnections.Add);
-        result.ClosedPorts.ToList().ForEach(ClosedPorts.Add);
 
-    }
-    
 }
