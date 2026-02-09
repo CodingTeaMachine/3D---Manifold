@@ -1,14 +1,14 @@
 ﻿using System.Windows.Input;
 
-namespace Frontend.ViewModel;
+namespace Frontend.Commands;
 
-public class RelayCommand(Action execute, Func<bool>? canExecute = null) : ICommand
+public class RelayCommand(Action<object?> execute, Func<bool>? canExecute = null) : ICommand
 {
     public bool CanExecute(object? parameter)
         => canExecute?.Invoke() ?? true;
 
     public void Execute(object? parameter)
-        => execute();
+        => execute(parameter);
 
     public event EventHandler? CanExecuteChanged;
 

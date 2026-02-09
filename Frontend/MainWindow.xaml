@@ -3,11 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:valves="clr-namespace:Frontend.Components.Valves"
-        xmlns:boundraries="clr-namespace:Frontend.Components.Boundaries"
         xmlns:generic="clr-namespace:Frontend.Components.Generic"
         xmlns:viewModels="clr-namespace:Frontend.ViewModels"
-        xmlns:parts="clr-namespace:Backend.Parts;assembly=Backend"
         mc:Ignorable="d"
         Title="Manifold" Width="1300" Height="1000"
         d:DataContext="{d:DesignInstance Type=viewModels:MainViewModel}">
