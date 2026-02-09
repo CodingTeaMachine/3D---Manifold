@@ -5,10 +5,8 @@ namespace Backend.ThreeOnTwoPneumaticValve;
 
 public class StraightChamber : Chamber
 {
-    public StraightChamber()
+    public StraightChamber() : base(nameof(StraightChamber))
     {
-        Id = nameof(StraightChamber);
-        
         ConnectionPort air = new() {Id = "P", PortSide = PortSide.Left};
         ConnectionPort managedPort = new() {Id= "A",  PortSide = PortSide.Right};
         ConnectionPort exhaust = new () {Id = "R", PortSide =  PortSide.Left};

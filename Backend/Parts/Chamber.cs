@@ -2,9 +2,9 @@
 
 namespace Backend.Parts;
 
-public class Chamber : IComponent, IConnections, IInternalConnections
+public class Chamber(string id) : IComponent, IConnections, IInternalConnections
 {
-    public string Id { get; set; } = "";
+    public string Id { get; set; } = id;
     public IEnumerable<ConnectionPort> Ports { get; set; } = [];
     public Dictionary<ConnectionPort, ConnectionPort> InternallyConnectedPorts { get; set; } = new();
 }

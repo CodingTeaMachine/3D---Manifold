@@ -1,6 +1,6 @@
 ﻿using System.Windows.Controls;
 
-namespace Frontend.Components.Generic;
+namespace Frontend.Components;
 
 public partial class Valve : UserControl
 {

@@ -5,7 +5,7 @@ namespace Backend.TwoOnTwoPneumaticValve;
 
 public class LockedChamber : Chamber
 {
-    public LockedChamber()
+    public LockedChamber() : base(nameof(LockedChamber))
     {
         ConnectionPort air = new() {Id = "P", PortSide = PortSide.Bottom};
         ConnectionPort managedPort = new() {Id = "R", PortSide = PortSide.Top};

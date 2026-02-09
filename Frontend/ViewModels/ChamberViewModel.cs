@@ -14,7 +14,7 @@ public class ChamberViewModel(Chamber chamber, double x = 0, double y = 0, int s
 {
     public double X { get; init; } = x;
     public double Y { get; init; } = y;
-    public int Size { get; } = size;
+    public int Size { get; init; } = size;
 
     public ObservableCollection<ConnectionPortRenderable> Ports { get; set; } = [];
     public ObservableCollection<InternalConnectionRenderable> InternalPipeConnections { get; } = [];

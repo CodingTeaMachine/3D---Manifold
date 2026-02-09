@@ -1,6 +1,8 @@
-﻿namespace Backend.Parts;
+﻿using Backend.Parts.Components;
 
-public interface IValve
+namespace Backend.Parts;
+
+public interface IValve : IComponent
 {
     public IEnumerable<Chamber> Chambers { get; init; }
 

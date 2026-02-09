@@ -2,7 +2,7 @@
 using System.Windows.Controls;
 using Frontend.ViewModels;
 
-namespace Frontend.Components.Generic;
+namespace Frontend.Components;
 
 public partial class Chamber : UserControl
 {

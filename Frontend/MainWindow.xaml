@@ -3,28 +3,35 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:generic="clr-namespace:Frontend.Components.Generic"
-        xmlns:viewModels="clr-namespace:Frontend.ViewModels"
+        xmlns:components="clr-namespace:Frontend.Components"
+        xmlns:vm="clr-namespace:Frontend.ViewModels"
         mc:Ignorable="d"
         Title="Manifold" Width="1300" Height="1000"
-        d:DataContext="{d:DesignInstance Type=viewModels:MainViewModel}">
+        d:DataContext="{d:DesignInstance Type=vm:MainViewModel}">
+    
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:ValveViewModel}">
+            <components:Valve DataContext="{Binding}"/>
+        </DataTemplate>
+        
+        <DataTemplate DataType="{x:Type vm:ReservoirViewModel}">
+            <components:Container DataContext="{Binding}"/>
+        </DataTemplate>
+        
+        <DataTemplate DataType="{x:Type vm:SystemInputViewModel}">
+            <components:Container DataContext="{Binding}"/>
+        </DataTemplate>
+        
+        <DataTemplate DataType="{x:Type vm:SystemOutputViewModel}">
+            <components:Container DataContext="{Binding}"/>
+        </DataTemplate>
+        
+    </Window.Resources>
+    
     
     <Canvas Background="LightGray">
         
-        <ItemsControl ItemsSource="{Binding Valves}">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <Canvas/>
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <generic:Valve DataContext="{Binding}"/>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        
+        <ItemsControl ItemsSource="{Binding Components}"/>
         
     </Canvas>
     

@@ -7,8 +7,8 @@ public class ValveViewModel : BaseViewModel , IRenderableViewModel, IValveViewMo
 {
     public double X { get; init; }
     public double Y { get; init; }
-    
-    private const int ChamberSize = 80;
+    public int Size { get; init; } = 80;
+
     public ObservableCollection<ChamberViewModel> Chambers { get; } = [];
     public ValveOrientation Orientation { get; init; }
 
@@ -26,19 +26,19 @@ public class ValveViewModel : BaseViewModel , IRenderableViewModel, IValveViewMo
         for (int i = 0; i < chamberList.Count; i++)
         {
             var chamberX = Orientation == ValveOrientation.Horizontal 
-                ? X + ChamberSize * i
+                ? X + Size * i
                 : X + 0;
             
             var chamberY = Orientation == ValveOrientation.Horizontal 
                 ? Y + 0
-                : Y + ChamberSize * i;
+                : Y + Size * i;
             
-            var newChamberViewModel = new ChamberViewModel(chamberList[i], chamberX, chamberY, ChamberSize);
+            var newChamberViewModel = new ChamberViewModel(chamberList[i], chamberX, chamberY, Size);
             Chambers.Add(newChamberViewModel);
         }
     }
 
-    public void AddRender()
+    public void AddToRender()
     {
         foreach (var chamberViewModel in Chambers)
         {

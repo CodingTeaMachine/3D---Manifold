@@ -1,7 +1,8 @@
 ﻿namespace Backend.Parts;
 
-public abstract class Valve : IValve
+public abstract class Valve(string id) : IValve
 {
+    public string Id { get; set; } = id;
     
     public abstract IEnumerable<Chamber> Chambers { get; init; }
     
@@ -21,4 +22,5 @@ public abstract class Valve : IValve
             _activeChamberIdx = 0;
         }
     }
+
 }

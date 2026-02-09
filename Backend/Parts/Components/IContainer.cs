@@ -1,6 +1,10 @@
-﻿namespace Backend.Parts.Components;
+﻿using Backend.Constants;
+using Backend.Resources;
 
-public interface IContainer : IComponent
+namespace Backend.Parts.Components;
+
+public interface IContainer : IComponent, IConnections
 {
-    
+    public IResource ContainedResource { get; }
+    public ResourcePressure Pressure { get; }
 }
