@@ -1,5 +1,4 @@
 ﻿using System.Collections.ObjectModel;
-using Backend.StandaloneComponents;
 using Backend.ThreeOnTwoPneumaticValve;
 using Backend.TwoOnTwoPneumaticValve;
 using Frontend.Constants;
