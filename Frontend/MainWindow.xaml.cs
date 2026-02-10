@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 using Frontend.ViewModels;
+using Frontend.ViewModels.BaseViewModels;
 
 namespace Frontend;
 
@@ -8,9 +9,9 @@ namespace Frontend;
 /// </summary>
 public partial class MainWindow : Window
 {
-    public MainWindow()
+    public MainWindow(MainViewModel vm)
     {
         InitializeComponent();
-        DataContext = new MainViewModel();
+        DataContext = vm;
     }
 }

@@ -4,5 +4,5 @@ namespace Backend.Parts.Components;
 
 public interface IRefillable
 {
-    public void SetResource(IResource resource);
+    public void SetResource(ResourceConfiguration resourceConfiguration);
 }

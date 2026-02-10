@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:components="clr-namespace:Frontend.Components"
         xmlns:vm="clr-namespace:Frontend.ViewModels"
+        xmlns:baseViewModels="clr-namespace:Frontend.ViewModels.BaseViewModels"
         mc:Ignorable="d"
         Title="Manifold" Width="1300" Height="1000"
         d:DataContext="{d:DesignInstance Type=vm:MainViewModel}">
@@ -26,13 +27,27 @@
             <components:Container DataContext="{Binding}"/>
         </DataTemplate>
         
+        <DataTemplate DataType="{x:Type vm:PipeViewModel}">
+            <components:Pipe 
+                Color="{Binding Color}" 
+                StartPoint="{Binding StartPoint}" 
+                StartPointSide="{Binding StartPointSide}"
+                EndPoint="{Binding EndPoint}"
+                EndPointSide="{Binding EndPointSide}"
+            />
+        </DataTemplate>
+        
     </Window.Resources>
     
     
     <Canvas Background="LightGray">
-        
-        <ItemsControl ItemsSource="{Binding Components}"/>
-        
+        <ItemsControl ItemsSource="{Binding Components}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Canvas />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+        </ItemsControl>
     </Canvas>
     
     

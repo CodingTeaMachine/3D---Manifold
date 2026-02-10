@@ -1,4 +1,6 @@
 ﻿using Backend.Parts;
+using Backend.Parts.Reservoir;
+using Frontend.ViewModels.BaseViewModels;
 
 namespace Frontend.ViewModels;
 

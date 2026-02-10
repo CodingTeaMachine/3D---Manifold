@@ -5,6 +5,6 @@ namespace Backend.Parts.Components;
 
 public interface IContainer : IComponent, IConnections
 {
-    public IResource ContainedResource { get; }
+    public ResourceConfiguration ContainedResourceConfiguration { get; }
     public ResourcePressure Pressure { get; }
 }

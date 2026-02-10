@@ -1,0 +1,17 @@
+﻿using Backend.Constants;
+
+namespace Backend.Parts.ThreeOnTwoPneumaticValve;
+
+public class AngledChamber : Chamber
+{
+    public AngledChamber() : base(nameof(AngledChamber))
+    {
+        ConnectionPort air = new() {Id = ThreeOnTwoChamberPortId.Air, PortSide = PortSide.Left};
+        ConnectionPort managedPort = new() {Id= ThreeOnTwoChamberPortId.ManagedPort,  PortSide = PortSide.Right};
+        ConnectionPort exhaust = new () {Id = ThreeOnTwoChamberPortId.Exhaust, PortSide =  PortSide.Left};
+        
+        Ports = [air, managedPort, exhaust];
+        
+        InternallyConnectedPorts.Add(managedPort, exhaust);
+    }
+}

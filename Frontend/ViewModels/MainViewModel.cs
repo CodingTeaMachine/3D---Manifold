@@ -1,85 +1,151 @@
 ﻿using System.Collections.ObjectModel;
 using Backend.Parts;
+using Backend.Parts.Reservoir;
+using Backend.Parts.SystemInput;
+using Backend.Parts.SystemOutput;
+using Backend.Parts.ThreeOnTwoPneumaticMirroredValve;
+using Backend.Parts.ThreeOnTwoPneumaticValve;
+using Backend.Parts.TwoOnTwoPneumaticValve;
 using Backend.Resources;
-using Backend.ThreeOnTwoPneumaticValve;
-using Backend.TwoOnTwoPneumaticValve;
+using Frontend.ComponentFactories.Pipe;
+using Frontend.ComponentFactories.Reservoir;
+using Frontend.ComponentFactories.SystemInput;
+using Frontend.ComponentFactories.SystemOutput;
+using Frontend.ComponentFactories.Valve;
+using Frontend.ComponentRegistry;
 using Frontend.Constants;
 using Frontend.Renderables;
+using Frontend.ViewModels.BaseViewModels;
+using ThreeOnTwoChamberPortId = Backend.Parts.ThreeOnTwoPneumaticValve.ThreeOnTwoChamberPortId;
 
 namespace Frontend.ViewModels;
 
 public class MainViewModel : BaseViewModel
 {
-    public List<IRenderableViewModel> Components { get; } = [];
+    public ObservableCollection<IRenderableViewModel> Components { get; }
     
-    public MainViewModel()
+    private readonly IComponentRegistry _componentRegistry;
+    
+    private readonly IValveComponentFactory _valveComponentFactory;
+    private readonly IValveConfigurationProvider _valveConfigurationProvider;
+    
+    private readonly IReservoirComponentFactory _reservoirComponentFactory;
+    private readonly IReservoirConfigurationProvider _reservoirConfigurationProvider;
+    
+    private readonly ISystemInputComponentFactory _systemInputComponentFactory;
+    private readonly ISystemInputConfigurationProvider _systemInputConfigurationProvider;
+    
+    private readonly ISystemOutputComponentFactory _systemOutputComponentFactory;
+    private readonly ISystemOutputConfigurationProvider _systemOutputConfigurationProvider;
+    
+    private readonly IPipeComponentFactory _pipeComponentFactory;
+    private readonly IPipeConfigurationProvider _pipeConfigurationProvider;
+    
+    public MainViewModel(
+        IComponentRegistry componentRegistry,
+        IValveComponentFactory valveComponentFactory,
+        IValveConfigurationProvider valveConfigurationProvider,
+        IReservoirComponentFactory reservoirComponentFactory, 
+        IReservoirConfigurationProvider reservoirConfigurationProvider,
+        ISystemInputComponentFactory systemInputComponentFactory,
+        ISystemInputConfigurationProvider systemInputConfigurationProvider,
+        ISystemOutputComponentFactory systemOutputComponentFactory,
+        ISystemOutputConfigurationProvider systemOutputConfigurationProvider,
+        IPipeComponentFactory pipeComponentFactory,
+        IPipeConfigurationProvider pipeConfigurationProvider
+        )
     {
-        // Reservoir fillers
-        var a1ViewModel = new ValveViewModel(new ThreeOnTwoPneumaticValve("a1"), 450, 450, ValveOrientation.Vertical);
-        Components.Add(a1ViewModel);
+        _componentRegistry = componentRegistry;
         
-        var a2ViewModel = new ValveViewModel(new ThreeOnTwoPneumaticValve("a2"), 750, 450, ValveOrientation.Vertical);
-        Components.Add(a2ViewModel);
+        _valveComponentFactory = valveComponentFactory;
+        _valveConfigurationProvider = valveConfigurationProvider;
         
-        var a3ViewModel = new ValveViewModel(new ThreeOnTwoPneumaticValve("a3"), 1050, 450, ValveOrientation.Vertical);
-        Components.Add(a3ViewModel);
+        _reservoirComponentFactory = reservoirComponentFactory;
+        _reservoirConfigurationProvider = reservoirConfigurationProvider;
         
-        // Reservoir drainers
+        _systemInputComponentFactory = systemInputComponentFactory;
+        _systemInputConfigurationProvider = systemInputConfigurationProvider;
         
-        var b1ViewModel = new ValveViewModel(new ThreeOnTwoPneumaticValve("b1"), 300, 250, ValveOrientation.Vertical);
-        Components.Add(b1ViewModel);
+        _systemOutputComponentFactory = systemOutputComponentFactory;
+        _systemOutputConfigurationProvider = systemOutputConfigurationProvider;
         
-        var b2ViewModel = new ValveViewModel(new ThreeOnTwoPneumaticValve("b2"), 600, 250, ValveOrientation.Vertical);
-        Components.Add(b2ViewModel);
+        _pipeComponentFactory = pipeComponentFactory;
+        _pipeConfigurationProvider = pipeConfigurationProvider;
         
-        var b3ViewModel = new ValveViewModel(new ThreeOnTwoPneumaticValve("b3"), 900, 250, ValveOrientation.Vertical);
-        Components.Add(b3ViewModel);
+        Components = [];
         
-        // Manifold output switcher
+        InitComponents();
         
-        var w1ViewModel = new ValveViewModel(new ThreeOnTwoPneumaticValve("w1"), 100, 400, ValveOrientation.Vertical);
-        Components.Add(w1ViewModel);
+    }
 
-        // Input switchers
+    private void InitComponents()
+    {
+        InitValveComponents();
+        InitReservoirComponents();
+        InitSystemInputComponents();
+        InitSystemOutputComponents();
 
-        var p1ViewModel = new ValveViewModel(new TwoOnTwoPneumaticValve("p1"), 300, 750, ValveOrientation.Horizontal);
-        Components.Add(p1ViewModel);
-        
-        var p2ViewModel = new ValveViewModel(new TwoOnTwoPneumaticValve("p2"), 600, 750, ValveOrientation.Horizontal);
-        Components.Add(p2ViewModel);
-        
-        var p3ViewModel = new ValveViewModel(new TwoOnTwoPneumaticValve("p3"), 900, 750, ValveOrientation.Horizontal);
-        Components.Add(p3ViewModel);
-        
-        // Reservoirs
+        RenderAddedParts();
 
-        var k1ViewModel = new ReservoirViewModel(new Reservoir("k1"), 400, 10);
-        Components.Add(k1ViewModel);
-        
-        var k2ViewModel = new ReservoirViewModel(new Reservoir("k2"), 700, 10);
-        Components.Add(k2ViewModel);
+        InitPipeComponents();
+    }
 
-        var k3ViewModel = new ReservoirViewModel(new Reservoir("k3"), 1000, 10);
-        Components.Add(k3ViewModel);
-        
-        // Inputs
-        var airInputViewModel = new SystemInputViewModel(new SystemInput("air", new Air()), 400, 900);
-        Components.Add(airInputViewModel);
-        
-        var alcoholInputViewModel = new SystemInputViewModel(new SystemInput("alcohol", new Alcohol()), 700, 900);
-        Components.Add(alcoholInputViewModel);
-        
-        var waterInputViewModel = new SystemInputViewModel(new SystemInput("water", new Water()), 1000, 900);
-        Components.Add(waterInputViewModel);
-        
-        // Outputs
-        var nhwOutputViewModel = new SystemOutputViewModel(new SystemOutput("nhw"), 10, 480);
-        Components.Add(nhwOutputViewModel);
-        
-        var hwOutputViewModel = new SystemOutputViewModel(new SystemOutput("hw"), 10, 540);
-        Components.Add(hwOutputViewModel);
-        
-        
+    private void InitValveComponents()
+    {
+        var valveConfigs = _valveConfigurationProvider.GetConfigurations();
+        foreach (var valveConfig in valveConfigs)
+        {
+            var viewModel = _valveComponentFactory.Create(valveConfig);
+            _componentRegistry.Register(valveConfig.Id, viewModel);
+            Components.Add(viewModel);
+        }
+    }
+
+    private void InitReservoirComponents()
+    {
+        var reservoirConfigs = _reservoirConfigurationProvider.GetConfigurations();
+        foreach (var reservoirConfig in reservoirConfigs)
+        {
+            var viewModel = _reservoirComponentFactory.Create(reservoirConfig);
+            _componentRegistry.Register(reservoirConfig.Id, viewModel);
+            Components.Add(viewModel);
+        }
+    }
+    
+    private void InitSystemInputComponents()
+    {
+        var inputConfigs = _systemInputConfigurationProvider.GetConfigurations();
+        foreach (var inputConfig in inputConfigs)
+        {
+            var viewModel = _systemInputComponentFactory.Create(inputConfig);
+            _componentRegistry.Register(inputConfig.Id, viewModel);
+            Components.Add(viewModel);
+        }
+    }
+
+    private void InitSystemOutputComponents()
+    {
+        var outputConfigs = _systemOutputConfigurationProvider.GetConfigurations();
+        foreach (var outputConfig in outputConfigs)
+        {
+            var viewModel = _systemOutputComponentFactory.Create(outputConfig);
+            _componentRegistry.Register(outputConfig.Id, viewModel);
+            Components.Add(viewModel);
+        }
+    }
+
+    private void InitPipeComponents()
+    {
+        var pipeConfigs = _pipeConfigurationProvider.GetConfigurations();
+        foreach (var pipeConfig in pipeConfigs)
+        {
+           var viewModel = _pipeComponentFactory.Create(pipeConfig);
+           Components.Add(viewModel);
+        }
+    }
+
+    private void RenderAddedParts()
+    {
         foreach (var v in Components)
         {
             v.AddToRender();
