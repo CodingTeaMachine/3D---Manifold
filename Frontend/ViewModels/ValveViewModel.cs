@@ -1,9 +1,12 @@
 ﻿using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Input;
+using Backend.Events;
 using Backend.Parts;
 using Frontend.Commands;
 using Frontend.Constants;
+using Frontend.EventBus;
+using Frontend.Events;
 using Frontend.Renderables;
 using Frontend.ViewModels.BaseViewModels;
 
@@ -47,15 +50,18 @@ public class ValveViewModel : BaseViewModel , IRenderableViewModel, IValveViewMo
     }
     public ValveOrientation Orientation { get; init; }
 
+    private IEventBus EventBus { get; init; }
+    
     private readonly IValve _valve;
     
-    public ValveViewModel(IValve model, double x, double y, ValveOrientation orientation = ValveOrientation.Vertical) : base(x, y)
+    public ValveViewModel(IValve model, IEventBus eventBus, double x, double y, ValveOrientation orientation = ValveOrientation.Vertical) : base(x, y)
     {
         X = x;
         Y = y;
         Id = model.Id;
         Orientation = orientation;
         IsMirroredValve = model.IsMirroredValve;
+        EventBus = eventBus;
         
         _valve = model;
         
@@ -83,7 +89,10 @@ public class ValveViewModel : BaseViewModel , IRenderableViewModel, IValveViewMo
 
     private void ToggleChamber()
     {
-        _valve.ToggleActiveChamber();
+        ToggleChamberEvent toggleChamberEvent = _valve.ToggleActiveChamber();
+
+        MovePipeConnectionsToNewPorts(toggleChamberEvent);
+        
         SyncActiveChamber();
     }
     
@@ -133,5 +142,24 @@ public class ValveViewModel : BaseViewModel , IRenderableViewModel, IValveViewMo
             : Y + Size * chamberIdx;
         
         return new  Point(chamberX, chamberY);
+    }
+
+    private void MovePipeConnectionsToNewPorts(ToggleChamberEvent toggleChamberEvent)
+    {
+        var oldChamber = _valve.Chambers.ToList()[toggleChamberEvent.PreviousChamberIdx];
+        var newChamber = _valve.Chambers.ToList()[toggleChamberEvent.ActiveChamberIdx];
+        
+        oldChamber.Ports.ForEach(p =>
+        {
+            var movePipeEvent = new MovePipeConnectionEvent
+            {
+                OldPort = p,
+                NewPort = newChamber.Ports.First(np => np.Id == p.Id)
+            };
+            
+            EventBus.Publish(movePipeEvent);
+        });
+
+
     }
 }

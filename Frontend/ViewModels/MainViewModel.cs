@@ -14,6 +14,7 @@ using Frontend.ComponentFactories.SystemOutput;
 using Frontend.ComponentFactories.Valve;
 using Frontend.ComponentRegistry;
 using Frontend.Constants;
+using Frontend.EventBus;
 using Frontend.Renderables;
 using Frontend.ViewModels.BaseViewModels;
 using ThreeOnTwoChamberPortId = Backend.Parts.ThreeOnTwoPneumaticValve.ThreeOnTwoChamberPortId;
@@ -40,6 +41,7 @@ public class MainViewModel
     
     private readonly IPipeComponentFactory _pipeComponentFactory;
     private readonly IPipeConfigurationProvider _pipeConfigurationProvider;
+    
     
     public MainViewModel(
         IComponentRegistry componentRegistry,

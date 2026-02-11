@@ -18,8 +18,8 @@ public class ConnectionPortRenderCalculator<T>(IRenderableComponent<T> parent) :
     
     public IEnumerable<ConnectionPortRenderable> Calculate()
     {
-        var connectionPorts = parent.Model.Ports as ConnectionPort[] ?? parent.Model.Ports.ToArray();
-        _portGroupsBySide = connectionPorts.ToList().GroupBy(port => port.PortSide);
+        var connectionPorts = parent.Model.Ports;
+        _portGroupsBySide = connectionPorts.GroupBy(port => port.PortSide);
         _spacingPerSide = GetSpacingPerSide(connectionPorts);
         _startingPointPerSide = GetStartingPointPerSide(connectionPorts);
         

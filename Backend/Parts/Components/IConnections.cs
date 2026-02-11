@@ -2,5 +2,5 @@
 
 public interface IConnections
 {
-    IEnumerable<ConnectionPort> Ports { get; set; }
+    List<ConnectionPort> Ports { get; set; }
 }

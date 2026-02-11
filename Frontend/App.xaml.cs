@@ -1,12 +1,11 @@
-﻿using System.Configuration;
-using System.Data;
-using System.Windows;
+﻿using System.Windows;
 using Frontend.ComponentFactories.Pipe;
 using Frontend.ComponentFactories.Reservoir;
 using Frontend.ComponentFactories.SystemInput;
 using Frontend.ComponentFactories.SystemOutput;
 using Frontend.ComponentFactories.Valve;
 using Frontend.ComponentRegistry;
+using Frontend.EventBus;
 using Frontend.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -36,6 +35,7 @@ public partial class App : Application
         services.AddSingleton<MainWindow>();
 
         services.AddSingleton<IComponentRegistry, ComponentRegistry.ComponentRegistry>();
+        services.AddSingleton<IEventBus, EventBus.EventBus>();
         
         services.AddSingleton<IValveComponentFactory, ValveComponentFactory>();
         services.AddSingleton<IValveConfigurationProvider, ValveConfigurationProvider>();

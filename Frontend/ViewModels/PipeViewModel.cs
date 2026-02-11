@@ -2,12 +2,14 @@
 using Backend.Constants;
 using Backend.Parts;
 using Backend.Parts.Components;
+using Frontend.EventBus;
+using Frontend.Events;
 using Frontend.Renderables;
 using Frontend.ViewModels.BaseViewModels;
 
 namespace Frontend.ViewModels;
 
-public class PipeViewModel : BaseViewModel, IRenderableViewModel
+public class PipeViewModel : BaseViewModel, IRenderableViewModel, IDisposable
 {
     public ConnectionPortRenderable StartPort { get; init; }
     public ConnectionPortRenderable EndPort { get; init; }
@@ -20,8 +22,16 @@ public class PipeViewModel : BaseViewModel, IRenderableViewModel
     public PortSide StartPointSide { get; init; }
     public PortSide EndPointSide { get; init; }
     
-    public PipeViewModel(Pipe pipe, ConnectionPortRenderable startPort, ConnectionPortRenderable endPort) : base(0,0)
+    private IEventBus EventBus { get; init; }
+    
+    private ICollection<IDisposable> _eventSubscriptions = [];
+    
+    public PipeViewModel(Pipe pipe, IEventBus eventBus, ConnectionPortRenderable startPort, ConnectionPortRenderable endPort) : base(0,0)
     {
+        EventBus = eventBus;
+
+        _eventSubscriptions.Add(EventBus.Subscribe<MovePipeConnectionEvent>(OnMovePipeEvent));
+        
        pipe.SetStartPort(startPort.Model);
        pipe.SetEndPort(endPort.Model);
        
@@ -37,6 +47,7 @@ public class PipeViewModel : BaseViewModel, IRenderableViewModel
 
        StartPoint = new Point(StartPort.X + (StartPort.Size / 2f), StartPort.Y + (StartPort.Size / 2f));
        EndPoint = new Point(EndPort.X + (EndPort.Size / 2f), EndPort.Y + (EndPort.Size / 2f));
+       
     }
 
     public string Id { get; } 
@@ -44,5 +55,18 @@ public class PipeViewModel : BaseViewModel, IRenderableViewModel
     public void AddToRender()
     {
         //
+    }
+
+    private void OnMovePipeEvent(MovePipeConnectionEvent @event)
+    {
+        _pipe.UpdatePort(@event.OldPort, @event.NewPort);
+    }
+
+    public void Dispose()
+    {
+        foreach (var eventSubscription in _eventSubscriptions)
+        {
+            eventSubscription.Dispose();
+        }
     }
 }

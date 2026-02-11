@@ -1,11 +1,12 @@
 ﻿using Frontend.ComponentRegistry;
+using Frontend.EventBus;
 using Frontend.Renderables;
 using Frontend.ViewModels;
 using Frontend.ViewModels.BaseViewModels;
 
 namespace Frontend.ComponentFactories.Pipe;
 
-public class PipeComponentFactory(IComponentRegistry componentRegistry) : IPipeComponentFactory
+public class PipeComponentFactory(IComponentRegistry componentRegistry, IEventBus eventBus) : IPipeComponentFactory
 {
     
     public PipeViewModel Create(PipeConfiguration config)
@@ -17,7 +18,7 @@ public class PipeComponentFactory(IComponentRegistry componentRegistry) : IPipeC
         var toPort =  GetPort(toComponent, config.ToComponentPortId);
         
         var pipeModel = new Backend.Parts.Pipe(GetPipeId(config));
-        return new PipeViewModel(pipeModel,  fromPort, toPort);
+        return new PipeViewModel(pipeModel, eventBus,  fromPort, toPort);
     }
 
     private static string GetPipeId(PipeConfiguration config)

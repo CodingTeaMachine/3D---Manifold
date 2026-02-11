@@ -9,7 +9,7 @@ public class SystemOutput : IContainer
     public string Id { get; set; }
     public ResourceConfiguration ContainedResourceConfiguration { get; } = ResourceConfigurations.Air;
     public ResourcePressure Pressure { get; } = ResourcePressure.None;
-    public IEnumerable<ConnectionPort> Ports { get; set; }
+    public List<ConnectionPort> Ports { get; set; }
     
     public SystemOutput(string id)
     {

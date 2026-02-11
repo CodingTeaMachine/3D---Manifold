@@ -29,5 +29,5 @@ public class ContainerViewModel(IContainer container, double x = 0, double y = 0
     /// <returns></returns>
     public ConnectionPortRenderable GetPortById(string id)
     {
-        return Ports.ToList().First(port => port.Model.Id == id);
+        return Ports.First(port => port.Model.Id == id);
     }}

@@ -1,4 +1,6 @@
-﻿namespace Backend.Parts;
+﻿using Backend.Events;
+
+namespace Backend.Parts;
 
 public abstract class Valve : IValve
 {
@@ -31,14 +33,25 @@ public abstract class Valve : IValve
         return Chambers.ElementAt(_activeChamberIdx);
     }
 
-    public void ToggleActiveChamber()
+    /// <summary>
+    /// Updates the current 
+    /// </summary>
+    /// <returns></returns>
+    public ToggleChamberEvent ToggleActiveChamber()
     {
+        var previousActiveChamberIdx = _activeChamberIdx;
         _activeChamberIdx++;
 
         if (_activeChamberIdx == Chambers.Count())
         {
             _activeChamberIdx = 0;
         }
+
+        return new ToggleChamberEvent()
+        {
+            PreviousChamberIdx = previousActiveChamberIdx,
+            ActiveChamberIdx = _activeChamberIdx,
+        };
     }
 
 }

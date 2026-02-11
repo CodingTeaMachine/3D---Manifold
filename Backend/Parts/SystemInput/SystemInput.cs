@@ -11,7 +11,7 @@ public class SystemInput : IContainer
     public string Id { get; set; }
     public ResourceConfiguration ContainedResourceConfiguration { get; }
     public ResourcePressure Pressure { get; } = ResourcePressure.High;
-    public IEnumerable<ConnectionPort> Ports { get; set; }
+    public List<ConnectionPort> Ports { get; set; }
     
     public SystemInput(string id, ResourceConfiguration resourceConfiguration)
     {

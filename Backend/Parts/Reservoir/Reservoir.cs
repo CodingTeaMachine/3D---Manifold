@@ -11,7 +11,7 @@ public class Reservoir : IContainer, IRefillable
     public ResourceConfiguration ContainedResourceConfiguration { get; private set; } = ResourceConfigurations.Air;
     public ResourcePressure Pressure => ContainedResourceConfiguration.Pressure;
 
-    public IEnumerable<ConnectionPort> Ports { get; set; }
+    public List<ConnectionPort> Ports { get; set; }
 
     public Reservoir(string id)
     {

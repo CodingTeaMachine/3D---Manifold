@@ -1,4 +1,5 @@
-﻿using Backend.Parts.Components;
+﻿using Backend.Events;
+using Backend.Parts.Components;
 
 namespace Backend.Parts;
 
@@ -10,5 +11,5 @@ public interface IValve : IComponent
 
     public Chamber GetActiveChamber();
     
-    public void ToggleActiveChamber();
+    public ToggleChamberEvent ToggleActiveChamber();
 }
