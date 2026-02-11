@@ -12,6 +12,8 @@ public class StraightChamber : Chamber
         
         Ports = [managedPort, exhaust, air];
         
-        InternallyConnectedPorts.Add(air, managedPort);
+        AddInternallyConnectedPorts([
+            new KeyValuePair<ConnectionPort, ConnectionPort>(air, managedPort),
+        ]);
     }
 }

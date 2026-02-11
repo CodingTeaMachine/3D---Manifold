@@ -9,7 +9,12 @@
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance Type=baseViewModels:ContainerViewModel}">
-        <Canvas>
+    
+    <UserControl.InputBindings>
+        <MouseBinding MouseAction="LeftClick" Command="{Binding ContainerClickedCommand}" />
+    </UserControl.InputBindings>
+    
+    <Canvas>
         <Rectangle
             Canvas.Left="{Binding X}"
             Canvas.Top="{Binding Y}"
@@ -17,24 +22,23 @@
             Height="{Binding Size}"
             Stroke="{Binding Container.ContainedResourceConfiguration.Color}"
             StrokeThickness="2"
-            Fill="White"
-            />
-        
-        
+            Fill="White" />
+
+
         <ItemsControl ItemsSource="{Binding Ports}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                    <Canvas/>
+                    <Canvas />
                 </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
-            
+
             <ItemsControl.ItemContainerStyle>
                 <Style>
-                    <Setter Property="Canvas.Left" Value="{Binding X}"/>
-                    <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                    <Setter Property="Canvas.Left" Value="{Binding X}" />
+                    <Setter Property="Canvas.Top" Value="{Binding Y}" />
                 </Style>
             </ItemsControl.ItemContainerStyle>
-            
+
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
                     <Rectangle
@@ -42,8 +46,7 @@
                         Height="{Binding Size}"
                         Stroke="Black"
                         StrokeThickness="2"
-                        Fill="White"
-                    />
+                        Fill="White" />
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>

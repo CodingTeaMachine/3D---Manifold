@@ -10,6 +10,9 @@ public class OpenedChamber : Chamber
         ConnectionPort air = new() {Id = TwoOnTwoChamberPortId.Air, PortSide = PortSide.Bottom};
 
         Ports = [air, managedPort];
-        InternallyConnectedPorts.Add(air, managedPort);
+        
+        AddInternallyConnectedPorts([
+            new KeyValuePair<ConnectionPort, ConnectionPort>(air, managedPort),
+        ]);
     }
 }

@@ -6,8 +6,6 @@ namespace Backend.Parts.SystemInput;
 
 public class SystemInput : IContainer
 {
- 
-
     public string Id { get; set; }
     public ResourceConfiguration ContainedResourceConfiguration { get; }
     public ResourcePressure Pressure { get; } = ResourcePressure.High;
@@ -21,4 +19,6 @@ public class SystemInput : IContainer
         ConnectionPort output = new() { Id = SystemInputPortId.Input, PortSide = PortSide.Top};
         Ports = [output];
     }
+
+    public ConnectionPort GetInput() => Ports[0];
 }

@@ -1,17 +1,30 @@
-﻿using Backend.Parts.Components;
+﻿using System.Windows.Input;
+using Backend.Parts.Components;
 using Frontend.Calculators;
+using Frontend.Commands;
 using Frontend.Renderables;
 
 namespace Frontend.ViewModels.BaseViewModels;
 
-public class ContainerViewModel(IContainer container, double x = 0, double y = 0, int size = 80) : BaseViewModel(x, y), IRenderableViewModel, IConnectionViewModel
+public abstract class ContainerViewModel : BaseViewModel, IRenderableViewModel, IConnectionViewModel
 {
-    public string Id { get; } = container.Id;
-    public int Size { get; init; } = size;
-    public IContainer Container { get; private set; } = container;
-    
+    public ContainerViewModel(IContainer container, double x = 0, double y = 0, int size = 80) : base(x, y)
+    {
+        Id = container.Id;
+        Size = size;
+        Container = container;
+
+        ContainerClickedCommand = new RelayCommand(OnClick);
+    }
+
+    public string Id { get; }
+    public int Size { get; init; }
+    public IContainer Container { get; private set; }
+    public ICommand? ContainerClickedCommand { get; } 
+    public abstract void OnClick();
+
     public List<ConnectionPortRenderable> Ports { get; set; } = [];
-    
+
     public void AddToRender()
     {
         ContainerRenderable<IContainer> chamberRenderable = new(Container, Size, X, Y);
@@ -20,7 +33,7 @@ public class ContainerViewModel(IContainer container, double x = 0, double y = 0
         var connectionPortRenderables = ports as ConnectionPortRenderable[] ?? ports.ToArray();
         connectionPortRenderables.ToList().ForEach(Ports.Add);
     }
-    
+
     /// <summary>
     /// 
     /// </summary>
@@ -30,4 +43,7 @@ public class ContainerViewModel(IContainer container, double x = 0, double y = 0
     public ConnectionPortRenderable GetPortById(string id)
     {
         return Ports.First(port => port.Model.Id == id);
-    }}
+    }
+
+
+}

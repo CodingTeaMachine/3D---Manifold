@@ -28,6 +28,16 @@ public class Pipe(string id) : IContainer, IRefillable
     {
         Ports[1] = endPort;
     }
+
+    public bool HasPort(ConnectionPort port)
+    {
+        return Ports.Contains(port);
+    }
+
+    public List<ConnectionPort> GetOtherPorts(ConnectionPort port)
+    {
+        return Ports.Where(p => p != port).ToList();
+    }
     
     public void UpdatePort(ConnectionPort oldPort, ConnectionPort newPort)
     {

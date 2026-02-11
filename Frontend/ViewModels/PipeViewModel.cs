@@ -31,6 +31,7 @@ public class PipeViewModel : BaseViewModel, IRenderableViewModel, IDisposable
         EventBus = eventBus;
 
         _eventSubscriptions.Add(EventBus.Subscribe<MovePipeConnectionEvent>(OnMovePipeEvent));
+        _eventSubscriptions.Add(EventBus.Subscribe<SendResourceToPipeEvent>(OnSendResourceEvent));
         
        pipe.SetStartPort(startPort.Model);
        pipe.SetEndPort(endPort.Model);
@@ -60,6 +61,27 @@ public class PipeViewModel : BaseViewModel, IRenderableViewModel, IDisposable
     private void OnMovePipeEvent(MovePipeConnectionEvent @event)
     {
         _pipe.UpdatePort(@event.OldPort, @event.NewPort);
+    }
+
+    private void OnSendResourceEvent(SendResourceToPipeEvent @event)
+    {
+        if(!_pipe.HasPort(@event.SourcePort))
+            return;
+        
+        _pipe.SetResource(@event.Resource);
+        OnPropertyChanged(nameof(Color));
+        
+        _pipe.GetOtherPorts(@event.SourcePort).ForEach(p =>
+        {
+            ConnectionPort? connectedPort = p.GetInternallyConnectedPort();
+            
+            if(connectedPort == null)
+                return;
+
+            var sendResourceToPipeEvent = @event with { SourcePort = connectedPort };
+            EventBus.Publish(sendResourceToPipeEvent);
+        });
+        
     }
 
     public void Dispose()

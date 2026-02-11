@@ -151,11 +151,7 @@ public class ValveViewModel : BaseViewModel , IRenderableViewModel, IValveViewMo
         
         oldChamber.Ports.ForEach(p =>
         {
-            var movePipeEvent = new MovePipeConnectionEvent
-            {
-                OldPort = p,
-                NewPort = newChamber.Ports.First(np => np.Id == p.Id)
-            };
+            var movePipeEvent = new MovePipeConnectionEvent(p, newChamber.Ports.First(np => np.Id == p.Id));
             
             EventBus.Publish(movePipeEvent);
         });
