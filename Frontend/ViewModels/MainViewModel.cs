@@ -20,7 +20,7 @@ using ThreeOnTwoChamberPortId = Backend.Parts.ThreeOnTwoPneumaticValve.ThreeOnTw
 
 namespace Frontend.ViewModels;
 
-public class MainViewModel : BaseViewModel
+public class MainViewModel
 {
     public ObservableCollection<IRenderableViewModel> Components { get; }
     

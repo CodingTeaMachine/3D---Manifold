@@ -18,6 +18,14 @@ public class PipeRenderable : IRenderableComponent<Pipe>
     
     // Not applicable for pipes
     public int Size { get; init; } = 0;
-    public double X { get; init; } = 0f;
-    public double Y { get; init; } = 0f;
+    public double X { get; set; } = 0f;
+    public double Y { get; set; } = 0f;
+    
+    public void UpdatePosition(double newX, double newY)
+    {
+        if (X == newX && Y == newY) return;
+
+        X = newX;
+        Y = newY;
+    }
 }

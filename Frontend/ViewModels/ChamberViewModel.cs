@@ -1,68 +1,151 @@
 ﻿using System.Collections.ObjectModel;
-using System.Windows;
-using Backend.Constants;
 using Backend.Parts;
-using Backend.Parts.Components;
 using Frontend.Calculators;
-using Frontend.Constants;
-using Frontend.Models;
 using Frontend.Renderables;
 using Frontend.ViewModels.BaseViewModels;
 
 namespace Frontend.ViewModels;
 
-public class ChamberViewModel(Chamber chamber, double x = 0, double y = 0, int size = 80) : BaseViewModel, IRenderableViewModel
+public class ChamberViewModel(Chamber chamber, double x = 0, double y = 0, int size = 80)
+    : BaseViewModel(x, y), IRenderableViewModel
 {
+    private readonly ChamberRenderable _chamberRenderable = new(chamber, size, x, y);
+
     public string Id => chamber.Id;
-    public double X { get; init; } = x;
-    public double Y { get; init; } = y;
     public int Size { get; init; } = size;
 
-    public ObservableCollection<ConnectionPortRenderable> Ports { get; set; } = [];
-    public ObservableCollection<InternalConnectionRenderable> InternalPipeConnections { get; } = [];
-    public ObservableCollection<Point> ClosedPorts { get; } = [];
+    public bool IsActive
+    {
+        get => field;
+        set
+        {
+            if(field == value) return;
+            field = value;
+            OnPropertyChanged();
+        }
+    }
     
-    public bool IsChamberByName(string name) => chamber.Id.Equals(name);
+    public ObservableCollection<ConnectionPortRenderable> Ports { get; } = new();
+    public ObservableCollection<InternalConnectionRenderable> InternalPipeConnections { get; } = new();
+    public ObservableCollection<PointRenderable> ClosedPorts { get; } = new();
+
+    public bool IsChamberById(string id) => chamber.Id == id;
 
     public void AddToRender()
     {
-        ChamberRenderable chamberRenderable = new(chamber, Size, X, Y);
+        ClearAll();
 
-        var ports = new ConnectionPortRenderCalculator<Chamber>(chamberRenderable).Calculate();
-        var connectionPortRenderables = ports as ConnectionPortRenderable[] ?? ports.ToArray();
-        connectionPortRenderables.ToList().ForEach(Ports.Add);
+        var calculatedPorts = CalculatePorts();
 
-        if (chamberRenderable.Model.InternallyConnectedPorts.Count == 0)
-        {
-            new NoInternalConnectionRenderCalculator(connectionPortRenderables).Calculate().ToList().ForEach(ClosedPorts.Add);
-            return;
-        }
-           
-        
-        var connections = new InternalConnectionRenderCalculator(chamberRenderable.Model.InternallyConnectedPorts, connectionPortRenderables).Calculate();
-        connections.ToList().ForEach(InternalPipeConnections.Add);
+        foreach (var port in calculatedPorts)
+            Ports.Add(port);
 
-        var notConnectedPorts = connectionPortRenderables
-            .Where(p => 
-                !chamberRenderable.Model.InternallyConnectedPorts.ContainsKey(p.Model) &&
-                !chamberRenderable.Model.InternallyConnectedPorts.ContainsValue(p.Model)
-            )
-            .ToList();
-
-        if (notConnectedPorts.Count == 0) 
-            return;
-        
-        new NoInternalConnectionRenderCalculator(notConnectedPorts).Calculate().ToList().ForEach(ClosedPorts.Add);
+        UpdateConnections(calculatedPorts, isInitialRender: true);
     }
 
-    /// <summary>
-    /// 
-    /// </summary>
-    /// <param name="id"></param>
-    /// <exception cref="InvalidOperationException"></exception>
-    /// <returns></returns>
-    public ConnectionPortRenderable GetPortById(string id)
+    public void UpdatePosition(double newX, double newY)
     {
-        return Ports.ToList().First(port => port.Model.Id == id);
+        if (X == newX && Y == newY)
+            return;
+
+        X = newX;
+        Y = newY;
+
+        _chamberRenderable.X = X;
+        _chamberRenderable.Y = Y;
+
+        UpdateChildLocations();
+    }
+
+    public ConnectionPortRenderable? GetPortById(string id)
+        => Ports.FirstOrDefault(p => p.Model.Id == id);
+
+    private void UpdateChildLocations()
+    {
+        var recalculatedPorts = CalculatePorts();
+
+        UpdateExistingPorts(recalculatedPorts);
+        UpdateConnections(recalculatedPorts, isInitialRender: false);
+    }
+
+    private ConnectionPortRenderable[] CalculatePorts()
+        => new ConnectionPortRenderCalculator<Chamber>(_chamberRenderable)
+            .Calculate()
+            .ToArray();
+
+    private void UpdateExistingPorts(ConnectionPortRenderable[] recalculated)
+    {
+        foreach (var updated in recalculated)
+        {
+            var existing = Ports.FirstOrDefault(p => p.Model.Id == updated.Model.Id);
+            existing?.UpdatePosition(updated.X, updated.Y);
+        }
+    }
+
+    private void UpdateConnections(ConnectionPortRenderable[] ports, bool isInitialRender)
+    {
+        ClosedPorts.Clear();
+
+        var internalConnections = _chamberRenderable.Model.InternallyConnectedPorts;
+
+        if (internalConnections.Count == 0)
+        {
+            AddClosedPorts(ports);
+            return;
+        }
+
+        var calculatedConnections =
+            new InternalConnectionRenderCalculator(internalConnections, ports)
+                .Calculate()
+                .ToArray();
+
+        if (isInitialRender)
+        {
+            foreach (var connection in calculatedConnections)
+                InternalPipeConnections.Add(connection);
+        }
+        else
+        {
+            foreach (var updated in calculatedConnections)
+            {
+                var existing = InternalPipeConnections
+                    .FirstOrDefault(c => c.Model.Id == updated.Model.Id);
+
+                existing?.UpdatePosition(updated.X1, updated.Y1, updated.X2, updated.Y2);
+            }
+        }
+
+        var notConnectedPorts = GetUnconnectedPorts(ports, internalConnections);
+
+        if (notConnectedPorts.Length > 0)
+            AddClosedPorts(notConnectedPorts);
+    }
+
+    private static ConnectionPortRenderable[] GetUnconnectedPorts(
+        ConnectionPortRenderable[] ports,
+        Dictionary<ConnectionPort, ConnectionPort> connections)
+    {
+        return ports
+            .Where(p =>
+                !connections.ContainsKey(p.Model) &&
+                !connections.ContainsValue(p.Model))
+            .ToArray();
+    }
+
+    private void AddClosedPorts(IEnumerable<ConnectionPortRenderable> ports)
+    {
+        var closed =
+            new NoInternalConnectionRenderCalculator(ports)
+                .Calculate();
+
+        foreach (var point in closed)
+            ClosedPorts.Add(point);
+    }
+
+    private void ClearAll()
+    {
+        Ports.Clear();
+        InternalPipeConnections.Clear();
+        ClosedPorts.Clear();
     }
 }

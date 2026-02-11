@@ -4,7 +4,7 @@ public class TwoOnTwoPneumaticValve(string id) : Valve(id, false)
 {
     public override IEnumerable<Chamber> Chambers { get; init; } = 
     [
-        new LockedChamber(),
-        new OpenedChamber()
+        new OpenedChamber(),
+        new LockedChamber()
     ];
 }

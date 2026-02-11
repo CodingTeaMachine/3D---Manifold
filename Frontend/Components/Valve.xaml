@@ -8,7 +8,7 @@
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:ValveViewModel}">
     
-    <ItemsControl ItemsSource="{Binding Chambers}">
+    <ItemsControl ItemsSource="{Binding OrderedChambers}">
         <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
                 <Canvas/>

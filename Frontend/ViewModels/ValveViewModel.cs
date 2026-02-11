@@ -1,5 +1,8 @@
 ﻿using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Input;
 using Backend.Parts;
+using Frontend.Commands;
 using Frontend.Constants;
 using Frontend.Renderables;
 using Frontend.ViewModels.BaseViewModels;
@@ -8,42 +11,88 @@ namespace Frontend.ViewModels;
 
 public class ValveViewModel : BaseViewModel , IRenderableViewModel, IValveViewModel, IConnectionViewModel
 {
-    public ChamberViewModel ActiveChamber => Chambers.First(c => c.IsChamberByName(_valve.GetActiveChamber().Id));
+    public ChamberViewModel? ActiveChamber
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            field = value;
+            OnPropertyChanged(nameof(ActiveChamber));
+            OnPropertyChanged(nameof(OrderedChambers));
+        }
+    }
+
+    public ICommand ToggleChamberCommand { get; }
 
     public string Id { get; }
-    public double X { get; init; }
-    public double Y { get; init; }
     public int Size { get; init; } = 80;
+    private bool IsMirroredValve { get; init; }
 
-    public ObservableCollection<ChamberViewModel> Chambers { get; } = [];
+    public ObservableCollection<ChamberViewModel> Chambers { get; set; } = [];
+    
+    public IEnumerable<ChamberViewModel> OrderedChambers
+    {
+        get
+        {
+            if (ActiveChamber == null)
+                return Chambers;
+
+            return IsMirroredValve 
+                ? Chambers.OrderByDescending(c => c == ActiveChamber)  
+                : Chambers.OrderBy(c => c == ActiveChamber);
+        }
+    }
     public ValveOrientation Orientation { get; init; }
 
     private readonly IValve _valve;
     
-    public ValveViewModel(IValve model, double x, double y, ValveOrientation orientation = ValveOrientation.Vertical)
+    public ValveViewModel(IValve model, double x, double y, ValveOrientation orientation = ValveOrientation.Vertical) : base(x, y)
     {
         X = x;
         Y = y;
         Id = model.Id;
         Orientation = orientation;
+        IsMirroredValve = model.IsMirroredValve;
         
         _valve = model;
-
-        var chamberList = model.Chambers.ToList();
-
+        
+        ToggleChamberCommand = new RelayCommand(ToggleChamber);
+        
+        var chamberList = _valve.Chambers.ToList();
+        var activeId = _valve.GetActiveChamber().Id;
+        
         for (int i = 0; i < chamberList.Count; i++)
         {
-            var chamberX = Orientation == ValveOrientation.Horizontal 
-                ? X + Size * i
-                : X + 0;
+            var chamber = chamberList[i];
+            var chamberPosition = GetChamberPosition(i);
             
-            var chamberY = Orientation == ValveOrientation.Horizontal 
-                ? Y + 0
-                : Y + Size * i;
-            
-            var newChamberViewModel = new ChamberViewModel(chamberList[i], chamberX, chamberY, Size);
+            var newChamberViewModel = new ChamberViewModel(chamber, chamberPosition.X, chamberPosition.Y, Size);
+            newChamberViewModel.IsActive = newChamberViewModel.IsChamberById(activeId);
             Chambers.Add(newChamberViewModel);
+
+            if (newChamberViewModel.IsActive)
+            {
+                ActiveChamber = newChamberViewModel;
+            }
         }
+        
+    }
+
+    private void ToggleChamber()
+    {
+        _valve.ToggleActiveChamber();
+        SyncActiveChamber();
+    }
+    
+    private void SyncActiveChamber()
+    {
+        var activeId = _valve.GetActiveChamber().Id;
+        
+        ActiveChamber = Chambers.First(c => c.IsChamberById(activeId));
+        UpdateChamberPositions();
     }
 
     public void AddToRender()
@@ -54,8 +103,35 @@ public class ValveViewModel : BaseViewModel , IRenderableViewModel, IValveViewMo
         }
     }
 
+    private void UpdateChamberPositions()
+    {
+        var chamberList = OrderedChambers.ToList();
+        
+        for (int i = 0; i < chamberList.Count; i++)
+        {
+            var chamber = chamberList[i];
+            var chamberPosition = GetChamberPosition(i);
+            
+            chamber.UpdatePosition(chamberPosition.X, chamberPosition.Y);
+            chamber.IsActive = chamber == ActiveChamber;
+        }
+    }
+
     public ConnectionPortRenderable GetPortById(string id)
     {
-        return ActiveChamber.GetPortById(id);
+        return ActiveChamber!.GetPortById(id);
+    }
+
+    private Point GetChamberPosition(int chamberIdx)
+    {
+        var chamberX = Orientation == ValveOrientation.Horizontal 
+            ? X + Size * chamberIdx
+            : X + 0;
+            
+        var chamberY = Orientation == ValveOrientation.Horizontal 
+            ? Y + 0
+            : Y + Size * chamberIdx;
+        
+        return new  Point(chamberX, chamberY);
     }
 }

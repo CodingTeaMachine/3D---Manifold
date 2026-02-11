@@ -3,21 +3,22 @@
 public abstract class Valve : IValve
 {
     public string Id { get; set; }
-
+    public bool IsMirroredValve { get; init; }
     public abstract IEnumerable<Chamber> Chambers { get; init; }
     
-    private int _activeChamberIdx;
+    private int _activeChamberIdx = 0;
 
     protected Valve(string id, bool isMirroredLayout)
     {
         Id = id;
+        IsMirroredValve = isMirroredLayout;
         
         if(Chambers == null)
             return;
         
-        if (isMirroredLayout)
-        {
             _activeChamberIdx = 0;
+        if (IsMirroredValve)
+        {
         }
         else
         {

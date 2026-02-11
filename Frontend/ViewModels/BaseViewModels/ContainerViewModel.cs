@@ -4,11 +4,9 @@ using Frontend.Renderables;
 
 namespace Frontend.ViewModels.BaseViewModels;
 
-public class ContainerViewModel(IContainer container, double x = 0, double y = 0, int size = 80) : BaseViewModel, IRenderableViewModel, IConnectionViewModel
+public class ContainerViewModel(IContainer container, double x = 0, double y = 0, int size = 80) : BaseViewModel(x, y), IRenderableViewModel, IConnectionViewModel
 {
     public string Id { get; } = container.Id;
-    public double X { get; init; } = x;
-    public double Y { get; init; } = y;
     public int Size { get; init; } = size;
     public IContainer Container { get; private set; } = container;
     

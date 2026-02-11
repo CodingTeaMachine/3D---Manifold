@@ -20,7 +20,7 @@ public class PipeViewModel : BaseViewModel, IRenderableViewModel
     public PortSide StartPointSide { get; init; }
     public PortSide EndPointSide { get; init; }
     
-    public PipeViewModel(Pipe pipe, ConnectionPortRenderable startPort, ConnectionPortRenderable endPort)
+    public PipeViewModel(Pipe pipe, ConnectionPortRenderable startPort, ConnectionPortRenderable endPort) : base(0,0)
     {
        pipe.SetStartPort(startPort.Model);
        pipe.SetEndPort(endPort.Model);
@@ -40,8 +40,6 @@ public class PipeViewModel : BaseViewModel, IRenderableViewModel
     }
 
     public string Id { get; } 
-    public double X { get; init; }
-    public double Y { get; init; }
     public int Size { get; init; }
     public void AddToRender()
     {
