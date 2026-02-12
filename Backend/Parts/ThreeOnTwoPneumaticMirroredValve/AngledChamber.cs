@@ -13,8 +13,6 @@ public class AngledChamber : Chamber
         
         Ports = [managedPort, exhaust, air];
         
-        AddInternallyConnectedPorts([
-            new KeyValuePair<ConnectionPort, ConnectionPort>(managedPort, exhaust),
-        ]);
+        InternallyConnectedPorts.Add(managedPort, exhaust);
     }
 }

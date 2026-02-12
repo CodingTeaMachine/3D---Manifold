@@ -22,6 +22,8 @@ public abstract class ContainerViewModel : BaseViewModel, IRenderableViewModel, 
     public IContainer Container { get; private set; }
     public ICommand? ContainerClickedCommand { get; } 
     public abstract void OnClick();
+    
+    public string Color => Container.ContainedResourceConfiguration.Color;
 
     public List<ConnectionPortRenderable> Ports { get; set; } = [];
 

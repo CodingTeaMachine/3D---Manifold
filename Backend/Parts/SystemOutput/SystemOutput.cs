@@ -7,7 +7,7 @@ namespace Backend.Parts.SystemOutput;
 public class SystemOutput : IContainer
 {
     public string Id { get; set; }
-    public ResourceConfiguration ContainedResourceConfiguration { get; } = ResourceConfigurations.Air;
+    public ResourceConfiguration ContainedResourceConfiguration { get; } = ResourceConfigurations.DefaultResource;
     public ResourcePressure Pressure { get; } = ResourcePressure.None;
     public List<ConnectionPort> Ports { get; set; }
     

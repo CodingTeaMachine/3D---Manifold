@@ -1,4 +1,5 @@
-﻿using Frontend.ComponentRegistry;
+﻿using System.Windows.Documents;
+using Frontend.ComponentRegistry;
 using Frontend.EventBus;
 using Frontend.Renderables;
 using Frontend.ViewModels;
@@ -11,19 +12,15 @@ public class PipeComponentFactory(IComponentRegistry componentRegistry, IEventBu
     
     public PipeViewModel Create(PipeConfiguration config)
     {
-        var fromComponent = componentRegistry.Get(config.FromComponentId);
-        var toComponent = componentRegistry.Get(config.ToComponentId);
 
-        var fromPort = GetPort(fromComponent, config.FromComponentPortId);
-        var toPort =  GetPort(toComponent, config.ToComponentPortId);
-        
-        var pipeModel = new Backend.Parts.Pipe(GetPipeId(config));
-        return new PipeViewModel(pipeModel, eventBus,  fromPort, toPort);
-    }
-
-    private static string GetPipeId(PipeConfiguration config)
-    {
-        return  $"{config.FromComponentId}_{config.FromComponentPortId}-{config.ToComponentId}_{config.ToComponentPortId}";
+        List<ConnectionPortRenderable> ports = config
+            .PortConfigurations
+            .Select(c => GetPort(componentRegistry.Get(c.ComponentId), c.PortId))
+            .ToList();
+     
+        var pipeModel = new Backend.Parts.Pipe();
+        pipeModel.AddPorts(ports.Select(p => p.Model).ToList());
+        return new PipeViewModel(pipeModel, eventBus, ports);
     }
 
     private static ConnectionPortRenderable GetPort(IRenderableViewModel component, string portId)

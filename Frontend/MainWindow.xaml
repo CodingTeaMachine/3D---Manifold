@@ -30,10 +30,7 @@
         <DataTemplate DataType="{x:Type vm:PipeViewModel}">
             <components:Pipe 
                 Color="{Binding Color}" 
-                StartPoint="{Binding StartPoint}" 
-                StartPointSide="{Binding StartPointSide}"
-                EndPoint="{Binding EndPoint}"
-                EndPointSide="{Binding EndPointSide}"
+                Ports="{Binding Ports}"
             />
         </DataTemplate>
         

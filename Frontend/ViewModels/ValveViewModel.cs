@@ -1,8 +1,11 @@
 ﻿using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Input;
+using Backend.Constants;
 using Backend.Events;
 using Backend.Parts;
+using Backend.Parts.Components;
+using Backend.Resources;
 using Frontend.Commands;
 using Frontend.Constants;
 using Frontend.EventBus;
@@ -33,7 +36,7 @@ public class ValveViewModel : BaseViewModel , IRenderableViewModel, IValveViewMo
     public string Id { get; }
     public int Size { get; init; } = 80;
     private bool IsMirroredValve { get; init; }
-
+    
     public ObservableCollection<ChamberViewModel> Chambers { get; set; } = [];
     
     public IEnumerable<ChamberViewModel> OrderedChambers
@@ -75,7 +78,7 @@ public class ValveViewModel : BaseViewModel , IRenderableViewModel, IValveViewMo
             var chamber = chamberList[i];
             var chamberPosition = GetChamberPosition(i);
             
-            var newChamberViewModel = new ChamberViewModel(chamber, chamberPosition.X, chamberPosition.Y, Size);
+            var newChamberViewModel = new ChamberViewModel(chamber, eventBus, chamberPosition.X, chamberPosition.Y, Size);
             newChamberViewModel.IsActive = newChamberViewModel.IsChamberById(activeId);
             Chambers.Add(newChamberViewModel);
 
@@ -91,7 +94,7 @@ public class ValveViewModel : BaseViewModel , IRenderableViewModel, IValveViewMo
     {
         ToggleChamberEvent toggleChamberEvent = _valve.ToggleActiveChamber();
 
-        MovePipeConnectionsToNewPorts(toggleChamberEvent);
+        CopyOldChamberStateToNewActiveChamber(toggleChamberEvent);
         
         SyncActiveChamber();
     }
@@ -144,7 +147,7 @@ public class ValveViewModel : BaseViewModel , IRenderableViewModel, IValveViewMo
         return new  Point(chamberX, chamberY);
     }
 
-    private void MovePipeConnectionsToNewPorts(ToggleChamberEvent toggleChamberEvent)
+    private void CopyOldChamberStateToNewActiveChamber(ToggleChamberEvent toggleChamberEvent)
     {
         var oldChamber = _valve.Chambers.ToList()[toggleChamberEvent.PreviousChamberIdx];
         var newChamber = _valve.Chambers.ToList()[toggleChamberEvent.ActiveChamberIdx];
@@ -156,6 +159,10 @@ public class ValveViewModel : BaseViewModel , IRenderableViewModel, IValveViewMo
             EventBus.Publish(movePipeEvent);
         });
 
+        var oldChamberViewModel = Chambers.First(c => c.Id == oldChamber.Id);
+        var newChamberViewModel = Chambers.First(c => c.Id == newChamber.Id);
 
+        newChamberViewModel.CopyPressureValuesFromOtherChamber(oldChamberViewModel);
+        oldChamberViewModel.ResetPressureValues();
     }
 }

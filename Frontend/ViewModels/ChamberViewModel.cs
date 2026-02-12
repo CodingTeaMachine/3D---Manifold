@@ -1,15 +1,19 @@
 ﻿using System.Collections.ObjectModel;
 using Backend.Parts;
+using Backend.Resources;
 using Frontend.Calculators;
+using Frontend.EventBus;
+using Frontend.Events;
 using Frontend.Renderables;
 using Frontend.ViewModels.BaseViewModels;
 
 namespace Frontend.ViewModels;
 
-public class ChamberViewModel(Chamber chamber, double x = 0, double y = 0, int size = 80)
+public class ChamberViewModel(Chamber chamber, IEventBus eventBus, double x = 0, double y = 0, int size = 80)
     : BaseViewModel(x, y), IRenderableViewModel
 {
     private readonly ChamberRenderable _chamberRenderable = new(chamber, size, x, y);
+    
 
     public string Id => chamber.Id;
     public int Size { get; init; } = size;
@@ -25,9 +29,15 @@ public class ChamberViewModel(Chamber chamber, double x = 0, double y = 0, int s
         }
     }
     
-    public ObservableCollection<ConnectionPortRenderable> Ports { get; } = new();
-    public ObservableCollection<InternalConnectionRenderable> InternalPipeConnections { get; } = new();
-    public ObservableCollection<PointRenderable> ClosedPorts { get; } = new();
+    public ObservableCollection<ConnectionPortRenderable> Ports { get; } = [];
+    public ObservableCollection<InternalConnectionRenderable> InternalPipeConnections { get; } = [];
+    public ObservableCollection<PointRenderable> ClosedPorts { get; } = [];
+    
+    
+    public string Color => ContainedResourceConfiguration.Color;
+    private ResourceConfiguration ContainedResourceConfiguration { get; set; } = ResourceConfigurations.DefaultResource;
+    private string? PressuredPortId { get; set; } = null;
+    
 
     public bool IsChamberById(string id) => chamber.Id == id;
 
@@ -38,7 +48,10 @@ public class ChamberViewModel(Chamber chamber, double x = 0, double y = 0, int s
         var calculatedPorts = CalculatePorts();
 
         foreach (var port in calculatedPorts)
+        {
+            port.Model.NotifyParentOnInput = config => SetChamberResource(config, port.Model.Id);
             Ports.Add(port);
+        }
 
         UpdateConnections(calculatedPorts, isInitialRender: true);
     }
@@ -59,6 +72,16 @@ public class ChamberViewModel(Chamber chamber, double x = 0, double y = 0, int s
 
     public ConnectionPortRenderable? GetPortById(string id)
         => Ports.FirstOrDefault(p => p.Model.Id == id);
+
+    public void CopyPressureValuesFromOtherChamber(ChamberViewModel otherChamber)
+    {
+        SetChamberResource(otherChamber.ContainedResourceConfiguration, otherChamber.PressuredPortId);
+    }
+
+    public void ResetPressureValues()
+    {
+        SetChamberResource(ResourceConfigurations.DefaultResource, null);
+    }
 
     private void UpdateChildLocations()
     {
@@ -147,5 +170,28 @@ public class ChamberViewModel(Chamber chamber, double x = 0, double y = 0, int s
         Ports.Clear();
         InternalPipeConnections.Clear();
         ClosedPorts.Clear();
+    }
+
+    private void SetChamberResource(ResourceConfiguration resource, string? pressuredPortId)
+    {
+        ContainedResourceConfiguration = resource;
+        OnPropertyChanged(nameof(Color));
+        UpdatePressuredPort(pressuredPortId);
+    }
+
+    private void UpdatePressuredPort(string? portId)
+    {
+        PressuredPortId = portId;
+
+        if(portId == null)
+            return;
+        
+        ConnectionPort? pressuredPortConnection = _chamberRenderable.Model.GetConnectedPort(portId);
+
+        if (pressuredPortConnection == null) 
+            return;
+        
+        var pipeEvent = new SendResourceToPipeEvent(pressuredPortConnection, ContainedResourceConfiguration);
+        eventBus.Publish(pipeEvent);
     }
 }

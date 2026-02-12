@@ -4,29 +4,26 @@ using Backend.Resources;
 
 namespace Backend.Parts;
 
-public class Pipe(string id) : IContainer, IRefillable
+public class Pipe : IContainer, IRefillable
 {
-    public string Id { get; set; } = id;
-    public List<ConnectionPort> Ports { get; set; } = [null, null];
-    public ResourceConfiguration ContainedResourceConfiguration { get; private set; } = ResourceConfigurations.Air;
+    public string Id { get; set; } = "";
+    public List<ConnectionPort> Ports { get; set; } = [];
+    public ResourceConfiguration ContainedResourceConfiguration { get; private set; } = ResourceConfigurations.DefaultResource;
     public ResourcePressure Pressure  => ContainedResourceConfiguration.Pressure;
-    
-    public ConnectionPort StartPort => Ports[0];
-    public ConnectionPort EndPort => Ports[1];
     
     public void SetResource(ResourceConfiguration resourceConfiguration)
     {
         ContainedResourceConfiguration = resourceConfiguration;
     }
 
-    public void SetStartPort(ConnectionPort startPort)
+    public void AddPort(ConnectionPort port)
     {
-        Ports[0] = startPort;
+        Ports.Add(port);
     }
-    
-    public void SetEndPort(ConnectionPort endPort)
+
+    public void AddPorts(List<ConnectionPort> ports)
     {
-        Ports[1] = endPort;
+        Ports.AddRange(ports);
     }
 
     public bool HasPort(ConnectionPort port)
@@ -47,6 +44,5 @@ public class Pipe(string id) : IContainer, IRefillable
             return;
         
         Ports[oldPortIdx] = newPort;
-        Console.WriteLine("Updated port! " + Id);
     }
 }

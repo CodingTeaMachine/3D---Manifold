@@ -11,8 +11,6 @@ public class OpenedChamber : Chamber
 
         Ports = [air, managedPort];
         
-        AddInternallyConnectedPorts([
-            new KeyValuePair<ConnectionPort, ConnectionPort>(air, managedPort),
-        ]);
+        InternallyConnectedPorts.Add(air, managedPort);
     }
 }

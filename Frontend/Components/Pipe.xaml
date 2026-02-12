@@ -6,7 +6,8 @@
              xmlns:local="clr-namespace:Frontend.Components"
              
              mc:Ignorable="d">
-    <Path Stroke="{Binding Color}"
-          StrokeThickness="5"
+    <Path Fill="{Binding Color}"
+          Stroke="Black"
+          StrokeThickness="2"
           Data="{Binding PathGeometry, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 </UserControl>

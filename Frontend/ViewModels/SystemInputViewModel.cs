@@ -1,5 +1,4 @@
-﻿using Backend.Parts;
-using Backend.Parts.SystemInput;
+﻿using Backend.Parts.SystemInput;
 using Backend.Resources;
 using Frontend.EventBus;
 using Frontend.Events;
@@ -17,7 +16,7 @@ public class SystemInputViewModel(SystemInput input, IEventBus eventBus, double 
     {
         if (IsActive)
         {
-            var sendResourceEvent = new SendResourceToPipeEvent(input.GetInput(), ResourceConfigurations.Air);
+            var sendResourceEvent = new SendResourceToPipeEvent(input.GetInput(), ResourceConfigurations.DefaultResource);
             eventBus.Publish(sendResourceEvent);
             IsActive = false;
         }

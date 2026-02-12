@@ -11,19 +11,19 @@ public class ReservoirConfigurationProvider : IReservoirConfigurationProvider
             new ReservoirConfiguration
             {
                 Id = "K1",
-                X = 400,
+                X = 345,
                 Y = 10
             },
             new ReservoirConfiguration
             {
                 Id = "K2",
-                X = 700,
+                X = 645,
                 Y = 10
             },
             new ReservoirConfiguration
             {
                 Id = "K3",
-                X = 1000,
+                X = 945,
                 Y = 10
             }
         ];

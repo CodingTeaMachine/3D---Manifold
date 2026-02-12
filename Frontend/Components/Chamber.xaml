@@ -25,7 +25,7 @@
             Canvas.Top="{Binding Y}"
             Width="{Binding Size}"
             Height="{Binding Size}"
-            Stroke="Black"
+            Stroke="{Binding Color}"
             StrokeThickness="2">
             <Rectangle.Style>
                 <Style TargetType="Rectangle">

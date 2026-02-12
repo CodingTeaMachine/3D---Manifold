@@ -8,8 +8,12 @@ namespace Backend.Parts.Reservoir;
 public class Reservoir : IContainer, IRefillable
 {
     public string Id { get; set; }
-    public ResourceConfiguration ContainedResourceConfiguration { get; private set; } = ResourceConfigurations.Air;
+    public ResourceConfiguration ContainedResourceConfiguration { get; private set; } = ResourceConfigurations.DefaultResource;
     public ResourcePressure Pressure => ContainedResourceConfiguration.Pressure;
+    
+    public ConnectionPort DrainPort => Ports.First(p => p.Id == ReservoirPortId.Drain);
+    public ConnectionPort FillPort => Ports.First(p => p.Id == ReservoirPortId.Fill);
+
 
     public List<ConnectionPort> Ports { get; set; }
 

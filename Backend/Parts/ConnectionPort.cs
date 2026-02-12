@@ -9,5 +9,6 @@ public class ConnectionPort : IComponent
     public string Id { get; set; } = "";
     public PortSide PortSide { get; init; }
     
-    public Func<ConnectionPort?> GetInternallyConnectedPort { get; set; } = () => null;
+    public Action<ResourceConfiguration>? NotifyParentOnInput { get; set; }
+    
 }
