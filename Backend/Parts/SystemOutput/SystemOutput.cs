@@ -7,9 +7,11 @@ namespace Backend.Parts.SystemOutput;
 public class SystemOutput : IContainer
 {
     public string Id { get; set; }
-    public ResourceConfiguration ContainedResourceConfiguration { get; } = ResourceConfigurations.DefaultResource;
+    public ResourceConfiguration ContainedResourceConfiguration { get; private set; } = ResourceConfigurations.DefaultResource;
     public ResourcePressure Pressure { get; } = ResourcePressure.None;
     public List<ConnectionPort> Ports { get; set; }
+    
+    public ConnectionPort Input => Ports.First(p => p.Id == SystemOutputPortId.Input);
     
     public SystemOutput(string id)
     {
@@ -17,6 +19,11 @@ public class SystemOutput : IContainer
 
         ConnectionPort input = new() { Id = SystemOutputPortId.Input, PortSide = PortSide.Right };
         Ports = [input];
+    }
+
+    public void SetResource(ResourceConfiguration resource)
+    {
+        ContainedResourceConfiguration = resource;
     }
 
 }

@@ -15,24 +15,36 @@
     </UserControl.InputBindings>
 
     <Canvas>
-        <Rectangle
-            Canvas.Left="{Binding X}"
-            Canvas.Top="{Binding Y}"
-            Width="{Binding Size}"
-            Height="{Binding Size}"
-            Stroke="{Binding Color}"
-            StrokeThickness="2">
-            <Rectangle.Style>
-                <Style TargetType="Rectangle">
-                    <Setter Property="Fill" Value="White" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsActive}" Value="True">
-                            <Setter Property="Fill" Value="LightGreen" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Rectangle.Style>
-        </Rectangle>
+        <Grid Canvas.Left="{Binding X}"
+              Canvas.Top="{Binding Y}"
+              Width="{Binding Size}"
+              Height="{Binding Size}">
+        
+            <Rectangle
+                Width="{Binding Size}"
+                Height="{Binding Size}"
+                Stroke="{Binding Color}"
+                StrokeThickness="2">
+                <Rectangle.Style>
+                    <Style TargetType="Rectangle">
+                        <Setter Property="Fill" Value="White" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                <Setter Property="Fill" Value="LightGreen" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Rectangle.Style>
+            </Rectangle>
+        
+            <TextBlock Text="{Binding Id}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       FontSize="10"
+                       Foreground="Black"
+                       TextWrapping="Wrap"
+                       TextAlignment="Center"/>
+        </Grid>
 
 
         <ItemsControl ItemsSource="{Binding Ports}">

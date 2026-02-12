@@ -10,7 +10,7 @@ public class SystemInputConfigurationProvider : ISystemInputConfigurationProvide
         [
             new SystemInputConfiguration
             {
-                Id = "AirInput",
+                Id = "Air Input",
                 X = 300,
                 Y = 900,
                 ResourceConfiguration =  ResourceConfigurations.Air
@@ -18,7 +18,7 @@ public class SystemInputConfigurationProvider : ISystemInputConfigurationProvide
             
             new SystemInputConfiguration
             {
-                Id = "WaterInput",
+                Id = "Water Input",
                 X = 600,
                 Y = 900,
                 ResourceConfiguration =  ResourceConfigurations.Water
@@ -26,7 +26,7 @@ public class SystemInputConfigurationProvider : ISystemInputConfigurationProvide
             
             new SystemInputConfiguration
             {
-                Id = "AlcoholInput",
+                Id = "Alcohol Input",
                 X = 900,
                 Y = 900,
                 ResourceConfiguration =  ResourceConfigurations.Alcohol

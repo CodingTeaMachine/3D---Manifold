@@ -14,15 +14,15 @@ public class PipeConfigurationProvider : IPipeConfigurationProvider
         [
             // Inputs (AIR, ALCOHOL, WATER) -> Input valves (P1, P2, P3)
             new PipeConfiguration([
-                new PortConfiguration("AirInput", SystemInputPortId.Input),
+                new PortConfiguration("Air Input", SystemInputPortId.Input),
                 new PortConfiguration("P1", TwoOnTwoChamberPortId.Air),
             ]),
             new PipeConfiguration([
-                new PortConfiguration("WaterInput", SystemInputPortId.Input),
+                new PortConfiguration("Water Input", SystemInputPortId.Input),
                 new PortConfiguration("P2", TwoOnTwoChamberPortId.Air),
             ]),
             new PipeConfiguration([
-                new PortConfiguration("AlcoholInput", SystemInputPortId.Input),
+                new PortConfiguration("Alcohol Input", SystemInputPortId.Input),
                 new PortConfiguration("P3", TwoOnTwoChamberPortId.Air),
             ]),
 
@@ -94,11 +94,11 @@ public class PipeConfigurationProvider : IPipeConfigurationProvider
             // Output switcher (W1) -> Outputs (NHW, HW)
             new PipeConfiguration([
                 new PortConfiguration("W1", ThreeOnTwoChamberPortId.Air),
-                new PortConfiguration("NHWOutput", SystemOutputPortId.Input),
+                new PortConfiguration("NHW Output", SystemOutputPortId.Input),
             ]),
             new PipeConfiguration([
                 new PortConfiguration("W1", ThreeOnTwoChamberPortId.Exhaust),
-                new PortConfiguration("HWOutput", SystemOutputPortId.Input),
+                new PortConfiguration("HW Output", SystemOutputPortId.Input),
             ]),
         ];
     }

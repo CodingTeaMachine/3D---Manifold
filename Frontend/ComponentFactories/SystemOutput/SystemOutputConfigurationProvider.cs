@@ -8,14 +8,14 @@ public class SystemOutputConfigurationProvider : ISystemOutputConfigurationProvi
         [
             new SystemOutputConfiguration
             {
-                Id = "NHWOutput",
+                Id = "NHW Output",
                 X = 10,
                 Y = 480
             },
             
             new SystemOutputConfiguration
             {
-                Id = "HWOutput",
+                Id = "HW Output",
                 X = 10,
                 Y = 540
             },
