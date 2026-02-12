@@ -29,13 +29,7 @@ public class PipeConfigurationProvider : IPipeConfigurationProvider
             // Input valves (P1, P2, P3) -> Third reservoir filler (A3)
             new PipeConfiguration([
                 new PortConfiguration("P1", TwoOnTwoChamberPortId.ManagedPort),
-                new PortConfiguration("A3", ThreeOnTwoChamberPortId.ManagedPort),
-            ]),
-            new PipeConfiguration([
                 new PortConfiguration("P2", TwoOnTwoChamberPortId.ManagedPort),
-                new PortConfiguration("A3", ThreeOnTwoChamberPortId.ManagedPort),
-            ]),
-            new PipeConfiguration([
                 new PortConfiguration("P3", TwoOnTwoChamberPortId.ManagedPort),
                 new PortConfiguration("A3", ThreeOnTwoChamberPortId.ManagedPort),
             ]),
@@ -66,6 +60,7 @@ public class PipeConfigurationProvider : IPipeConfigurationProvider
                 new PortConfiguration("K1", ReservoirPortId.Fill),
             ]),
             new PipeConfiguration([
+                new PortConfiguration("B1", ThreeOnTwoChamberPortId.ManagedPort),
                 new PortConfiguration("A1", ThreeOnTwoChamberPortId.Exhaust),
                 new PortConfiguration("W1", ThreeOnTwoChamberPortId.ManagedPort),
             ]),
@@ -94,10 +89,6 @@ public class PipeConfigurationProvider : IPipeConfigurationProvider
             new PipeConfiguration([
                 new PortConfiguration("B1", ThreeOnTwoChamberPortId.Air),
                 new PortConfiguration("K1", ReservoirPortId.Drain),
-            ]),
-            new PipeConfiguration([
-                new PortConfiguration("B1", ThreeOnTwoChamberPortId.ManagedPort),
-                new PortConfiguration("W1", ThreeOnTwoChamberPortId.ManagedPort),
             ]),
 
             // Output switcher (W1) -> Outputs (NHW, HW)
