@@ -18,18 +18,18 @@ public class SystemInputConfigurationProvider : ISystemInputConfigurationProvide
             
             new SystemInputConfiguration
             {
-                Id = "Water Input",
+                Id = "Alcohol Input",
                 X = 600,
                 Y = 900,
-                ResourceConfiguration =  ResourceConfigurations.Water
+                ResourceConfiguration =  ResourceConfigurations.Alcohol
             },
             
             new SystemInputConfiguration
             {
-                Id = "Alcohol Input",
+                Id = "Water Input",
                 X = 900,
                 Y = 900,
-                ResourceConfiguration =  ResourceConfigurations.Alcohol
+                ResourceConfiguration =  ResourceConfigurations.Water
             },
         ];
     }

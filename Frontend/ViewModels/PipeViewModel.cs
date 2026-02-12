@@ -3,6 +3,7 @@ using System.Windows;
 using Backend.Constants;
 using Backend.Parts;
 using Backend.Parts.Components;
+using Backend.Resources;
 using Frontend.EventBus;
 using Frontend.Events;
 using Frontend.Renderables;
@@ -53,7 +54,7 @@ public class PipeViewModel : BaseViewModel, IRenderableViewModel, IDisposable
     private void OnSendResourceEvent(SendResourceToPipeEvent @event)
     {
         if(!_pipe.HasPort(@event.SourcePort))
-            return;
+           return;
         
         _pipe.SetResource(@event.Resource);
         OnPropertyChanged(nameof(Color));

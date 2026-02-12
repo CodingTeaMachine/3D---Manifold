@@ -25,17 +25,12 @@ public class SystemInputViewModel(SystemInput input, IEventBus eventBus, double 
 
     public override void OnClick()
     {
-        if (IsActive)
-        {
-            var sendResourceEvent = new SendResourceToPipeEvent(input.GetInput(), ResourceConfigurations.DefaultResource);
-            eventBus.Publish(sendResourceEvent);
-            IsActive = false;
-        }
-        else
-        {
-            var sendResourceEvent = new SendResourceToPipeEvent(input.GetInput(), input.ContainedResourceConfiguration);
-            eventBus.Publish(sendResourceEvent);
-            IsActive = true;
-        }
+        IsActive = !IsActive;
+
+        if (!IsActive) 
+            return;
+        
+        var sendResourceEvent = new SendResourceToPipeEvent(input.GetInput(), input.ContainedResourceConfiguration);
+        eventBus.Publish(sendResourceEvent);
     }
 }

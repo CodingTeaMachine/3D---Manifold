@@ -18,11 +18,11 @@ public class PipeConfigurationProvider : IPipeConfigurationProvider
                 new PortConfiguration("P1", TwoOnTwoChamberPortId.Air),
             ]),
             new PipeConfiguration([
-                new PortConfiguration("Water Input", SystemInputPortId.Input),
+                new PortConfiguration("Alcohol Input", SystemInputPortId.Input),
                 new PortConfiguration("P2", TwoOnTwoChamberPortId.Air),
             ]),
             new PipeConfiguration([
-                new PortConfiguration("Alcohol Input", SystemInputPortId.Input),
+                new PortConfiguration("Water Input", SystemInputPortId.Input),
                 new PortConfiguration("P3", TwoOnTwoChamberPortId.Air),
             ]),
 
