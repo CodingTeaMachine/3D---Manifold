@@ -73,33 +73,27 @@ public partial class Pipe : UserControl
 
         using (var ctx = geometry.Open())
         {
-            // Start at the center of the first port
             Point firstPoint = GetPortCenter(Ports[0]);
             ctx.BeginFigure(firstPoint, true, false);
-            
-            // Connect each consecutive pair of ports
+        
             for (int i = 0; i < Ports.Count - 1; i++)
             {
                 var startPort = Ports[i];
                 var endPort = Ports[i + 1];
-                
+            
                 Point startPoint = GetPortCenter(startPort);
                 Point endPoint = GetPortCenter(endPort);
-                PortSide startSide = startPort.Model.PortSide; // Adjust property name if needed
-                PortSide endSide = endPort.Model.PortSide;     // Adjust property name if needed
+            
+                Point startOverhangPoint = GetOverhangPoint(startPoint, startPort.Model.PortSide);
+                Point endOverhangPoint = GetOverhangPoint(endPoint, endPort.Model.PortSide);
                 
-                Point startOverhangPoint = GetOverhangPoint(startPoint, startSide);
-                Point endOverhangPoint = GetOverhangPoint(endPoint, endSide);
-
-                // Draw from current point to start overhang (if not the first segment)
                 if (i > 0)
                 {
                     ctx.LineTo(startPoint, true, false);
                 }
-                
+            
                 ctx.LineTo(startOverhangPoint, true, false);
 
-                // Determine routing direction
                 bool horizontalFirst = Math.Abs(endOverhangPoint.X - startOverhangPoint.X) > 
                                        Math.Abs(endOverhangPoint.Y - startOverhangPoint.Y);
 
@@ -109,23 +103,18 @@ public partial class Pipe : UserControl
 
                 ctx.LineTo(mid, true, false);
                 ctx.LineTo(endOverhangPoint, true, false);
+                ctx.LineTo(endPoint, true, false);  // <-- ADD THIS LINE
             }
-            
-            // End at the center of the last port
-            Point lastPoint = GetPortCenter(Ports[^1]);
-            ctx.LineTo(lastPoint, true, false);
         }
 
         geometry.Freeze();
-        PathGeometry = geometry.GetWidenedPathGeometry(new Pen(Brushes.Black, 8));
+        PathGeometry = geometry.GetWidenedPathGeometry(new Pen(Brushes.Black, 4));
     }
     
     private Point GetPortCenter(ConnectionPortRenderable port)
     {
-        // Calculate the center of the port's rectangle
-        // X and Y represent the top-left corner, Size is the side length
-        double centerX = port.X + (port.Size / 2.0);
-        double centerY = port.Y + (port.Size / 2.0);
+        double centerX = port.X + (port.Size / 2f);
+        double centerY = port.Y + (port.Size / 2f);
         return new Point(centerX, centerY);
     }
     

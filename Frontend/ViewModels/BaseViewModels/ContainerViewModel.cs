@@ -26,6 +26,12 @@ public abstract class ContainerViewModel : BaseViewModel, IRenderableViewModel, 
     public string Color => Container.ContainedResourceConfiguration.Color;
 
     public List<ConnectionPortRenderable> Ports { get; set; } = [];
+    
+    public virtual bool IsActive
+    {
+        get => false;
+        set { }
+    }
 
     public void AddToRender()
     {

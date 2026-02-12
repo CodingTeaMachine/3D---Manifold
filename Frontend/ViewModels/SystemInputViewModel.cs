@@ -10,8 +10,19 @@ namespace Frontend.ViewModels;
 public class SystemInputViewModel(SystemInput input, IEventBus eventBus, double x = 0, double y = 0, int size = 40)
     : ContainerViewModel(input, x, y, size)
 {
-    private bool IsActive { get; set; } = false;
     
+    public override bool IsActive
+    {
+        get;
+        set
+        {
+            if(field == value)
+                return;
+            field = value;
+            OnPropertyChanged();
+        }
+    }
+
     public override void OnClick()
     {
         if (IsActive)
